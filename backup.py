@@ -63,7 +63,7 @@ def draw_with_backups(positions, parents, backups, filename="backups.png"):
     plt.legend(loc="lower right")
     plt.tight_layout()
     plt.savefig(filename, dpi=150)
-    plt.show()
+    # plt.show()
 
 
 if __name__ == "__main__":

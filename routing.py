@@ -76,7 +76,7 @@ def draw_routes(positions, hops, parents, filename="routes.png"):
     plt.legend(loc="lower right")
     plt.tight_layout()
     plt.savefig(filename, dpi=150)
-    plt.show()
+    # plt.show()
 
 
 if __name__ == "__main__":

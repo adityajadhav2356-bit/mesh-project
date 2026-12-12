@@ -72,7 +72,7 @@ def draw_world(positions, neighbours, filename="world.png"):
     plt.legend(loc="upper right")
     plt.tight_layout()
     plt.savefig(filename, dpi=150)           # save a picture file
-    plt.show()                               # and show it on screen
+    # plt.show()                               # and show it on screen
 
 
 # This part runs only when you type:  python world.py
