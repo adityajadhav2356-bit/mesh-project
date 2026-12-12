@@ -1,4 +1,4 @@
-import numpy as np
+﻿import numpy as np
 
 # Reuse everything from Steps 1 and 2
 from world import make_nodes, find_neighbours
@@ -19,7 +19,7 @@ def send_message(source, parents, alive):
 
 def run_simulation(parents, num_nodes, alive_at, duration=DURATION):
     """
-    Pretend 'duration' seconds pass. Every second, every node sends 1 message.
+    Pretend 'duration' seconds pass. Every second, every working node sends 1 message.
     alive_at(t) must return a list of True/False: which nodes work at second t.
     """
     sent = 0
@@ -32,6 +32,8 @@ def run_simulation(parents, num_nodes, alive_at, duration=DURATION):
         delivered_now = 0
 
         for node in parents:       # every node that has a parent = every node except the booth
+            if not alive[node]:    # a dead node sends nothing
+                continue
             sent_now += 1
             if send_message(node, parents, alive):
                 delivered_now += 1
@@ -48,6 +50,29 @@ def run_simulation(parents, num_nodes, alive_at, duration=DURATION):
     }
 
 
+def random_fail(n, k, at=60, seed=1):
+    """k random nodes die at second 'at'."""
+    rng = np.random.default_rng(seed)
+    dead = rng.choice(np.arange(1, n), size=k, replace=False)   # never the booth
+
+    def alive_at(t):
+        alive = np.ones(n, dtype=bool)
+        if t >= at:
+            alive[dead] = False
+        return alive
+    return alive_at
+
+
+def stretch_fail(n, start, width, at=60):
+    """'width' nodes in a row die at second 'at' (a blocked stretch of road)."""
+    def alive_at(t):
+        alive = np.ones(n, dtype=bool)
+        if t >= at:
+            alive[start:start + width] = False
+        return alive
+    return alive_at
+
+
 if __name__ == "__main__":
     positions = make_nodes()
     neighbours = find_neighbours(positions)
@@ -55,11 +80,7 @@ if __name__ == "__main__":
     parents = choose_main_parents(hops, neighbours, positions)
     n = len(positions)
 
-    # Nothing is broken: every node is alive at every second
-    nothing_broken = lambda t: np.ones(n, dtype=bool)
-
-    result = run_simulation(parents, n, nothing_broken)
-
-    print("Messages sent:     ", result["sent"])
-    print("Messages delivered:", result["delivered"])
-    print("Delivery ratio:    ", round(result["ratio"], 3))
+    nothing = lambda t: np.ones(n, dtype=bool)
+    print("no failure:  ", round(run_simulation(parents, n, nothing)["ratio"], 3))
+    print("random 10:   ", round(run_simulation(parents, n, random_fail(n, 10))["ratio"], 3))
+    print("stretch of 5:", round(run_simulation(parents, n, stretch_fail(n, 40, 5))["ratio"], 3))
